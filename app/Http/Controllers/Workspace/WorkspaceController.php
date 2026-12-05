@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Workspace;
 
+use App\Actions\Workspace\AcceptWorkspaceInvite;
 use App\Actions\Workspace\CreateWorkspace;
 use App\Actions\Workspace\DeleteWorkspace;
 use App\Actions\Workspace\InviteTeamMember;
@@ -23,67 +24,95 @@ class WorkspaceController extends Controller
     //
     public function create(CreateWorkspaceRequest $request, CreateWorkspace $action): JsonResponse
     {
-        $workspace = $action->execute($request->name,$request->description, $request->company_data, $request->user()->id);
+        $workspace = $action->execute(
+            $request->string('name')->toString(),
+            $request->string('description')->toString(),
+            $request->validated('company_data'),
+            $request->user()
+        );
 
         return response()->json([
-            'workspace'=> $workspace
+            'workspace' => $workspace,
         ]);
     }
 
-    public function update(UpdateWorkspaceRequest $request, UpdateWorkspace $action, Workspace $workspace)
+    public function update(UpdateWorkspaceRequest $request, UpdateWorkspace $action, Workspace $workspace): JsonResponse
     {
+        $this->authorize('update', $workspace);
+
+        abort_unless($workspace->users()->whereKey($request->user()->getKey())->exists(), 404);
+
         $updateWorkspace = $action->execute($workspace->id, $request->validated());
 
         return response()->json(
             [
-                'workspace'=>$updateWorkspace
+                'workspace' => $updateWorkspace,
             ]
         );
     }
 
-    public function viewAll(Request $request, ViewWorkspaces $action):JsonResponse
+    public function viewAll(Request $request, ViewWorkspaces $action): JsonResponse
     {
-        $workspaces= $action->execute($request->user()->id);
+        $workspaces = $action->execute($request->user());
 
         return response()->json([
-            'workspaces'=>$workspaces
+            'workspaces' => $workspaces,
         ]);
     }
 
-    public function view(Workspace $workspace, ViewWorkspace $action): JsonResponse
+    public function view(Request $request, Workspace $workspace, ViewWorkspace $action): JsonResponse
     {
-        $workspace = $action->execute($workspace->id);
+        $this->authorize('view', $workspace);
+
+        $workspace = $action->execute($workspace, $request->user());
 
         return response()->json([
 
-        'workspace'=>$workspace
+            'workspace' => $workspace,
         ]);
     }
 
-    public function delete(Workspace $workspace, DeleteWorkspace $action):JsonResponse
+    public function delete(Workspace $workspace, DeleteWorkspace $action): JsonResponse
     {
+        $this->authorize('delete',$workspace);
+        
         $action->execute($workspace, request()->user()->id);
 
         return response()->json([
-            'message'=>__('auth.workspace_deleted')
+            'message' => __('auth.workspace_deleted'),
         ]);
     }
 
     public function uploadLogo(Workspace $workspace, UploadWorkspaceLogo $action, UploadWorkspaceLogoRequest $request): JsonResponse
     {
-        $logo=$action->execute($workspace->id, $request);
+        abort_unless($workspace->users()->whereKey($request->user()->getKey())->exists(), 404);
+
+        $logo = $action->execute($workspace->id, $request);
 
         return response()->json([
-            'workspace_logo'=>$logo
+            'workspace_logo' => $logo,
         ]);
     }
 
     public function inviteTeamMember(InviteTeamMember $action, SendInviteRequest $request, Workspace $workspace): JsonResponse
     {
-        $sendInvite = $action->execute($request->email,$workspace->id);
+        $sendInvite = $action->execute($request->email, $workspace, $request->user());
 
         return response()->json([
-            'message'=>$sendInvite
+            'message' => $sendInvite,
+        ]);
+    }
+
+    public function acceptInvite(Request $request, AcceptWorkspaceInvite $action, Workspace $workspace): JsonResponse
+    {
+        $validated = $request->validate([
+            'token' => ['required', 'string'],
+        ]);
+
+        $action->execute($request->user(), $workspace, $validated['token']);
+
+        return response()->json([
+            'message' => __('auth.workspace_invite_accepted'),
         ]);
     }
 }

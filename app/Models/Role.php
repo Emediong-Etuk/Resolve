@@ -2,17 +2,21 @@
 
 namespace App\Models;
 
+use App\Enums\RoleType;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['name', 'user_id'])]
+#[Fillable(['name', 'type', 'permissions'])]
 class Role extends Model
 {
-    //
-    
-    public function user():BelongsTo
+    use HasUuids;
+
+    protected function casts():array
     {
-        return $this->belongsTo(User::class);
+        return[
+            'permissions'=>'array',
+            'type'=>RoleType::class,
+        ];
     }
 }

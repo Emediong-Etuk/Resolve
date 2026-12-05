@@ -10,26 +10,36 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-
 class InviteTeamMember
 {
-    public function execute(string $inviteeEmail, string $workspaceId):string
+    public function execute(string $inviteeEmail, Workspace $workspace, User $inviterUser): string
     {
-        $invitee=User::query()->where('email',$inviteeEmail)->first();
+        abort_unless($workspace->users()->whereKey($inviterUser->getKey())->exists(), 404);
 
-        $token=Str::random(10);
+        $invitee = User::query()->where('email', $inviteeEmail)->first();
 
-        Cache::put('Invitee'.$token, $invitee, now()->addMinutes(10));
+        if (! $invitee) {
+            throw ValidationException::withMessages([
+                'email' => __('auth.user_not_found'),
+            ]);
+        }
 
-        $workspace=Workspace::query()->where('id',$workspaceId)->first();
+        $token = Str::random(64);
+        $cacheKey = 'workspace-invite:'.$token;
 
-        if(!$invitee) throw ValidationException::withMessages([
-            __('auth.user_not_found')
+        Cache::put($cacheKey, [
+            'user_id' => $invitee->getKey(),
+            'workspace_id' => $workspace->getKey(),
+        ], now()->addMinutes(10));
+
+        $url = route('workspace.invites.accept', [
+            'workspace' => $workspace->getKey(),
+            'token' => $token,
         ]);
 
-        $url= config('app.url'). "/api/workspace/{$workspaceId}/accept?token={$token}";
-
-        Notification::route('mail',$inviteeEmail)->notify(new SendWorkspaceInvite($invitee->name, $url, $workspace->name));
+        Notification::route('mail', $inviteeEmail)->notify(
+            new SendWorkspaceInvite($invitee->name, $url, $workspace->name)
+        );
 
         return $url;
     }

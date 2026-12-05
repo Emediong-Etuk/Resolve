@@ -6,7 +6,6 @@ use App\Http\Controllers\User\Profile\ProfileController;
 use App\Http\Controllers\Workspace\WorkspaceController;
 use Illuminate\Support\Facades\Route;
 
-
 Route::controller(AuthController::class)->group(function(){
     Route::post('/signup','signup')->middleware('throttle:signup');
     Route::post('/verify-email','verifyEmail')->middleware('throttle:token');
@@ -37,7 +36,5 @@ Route::controller(WorkspaceController::class)->middleware('auth:sanctum')->prefi
     Route::delete('/{workspace}/delete','delete');
     Route::post('{workspace}/logo/upload','uploadLogo');
     Route::post('{workspace}/invite','inviteTeamMember');
+    Route::get('/{workspace}/accept', 'acceptInvite')->name('workspace.invites.accept');
 });
-
-
-

@@ -7,17 +7,18 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class SendWorkspaceInvite extends Notification
+class SendWorkspaceInvite extends Notification implements ShouldQueue
 {
     use Queueable;
 
     /**
      * Create a new notification instance.
      */
-    public function __construct(public readonly string $name, public readonly string $url, public readonly string $workspace)
-    {
-        //
-    }
+    public function __construct(
+        public readonly string $name,
+        public readonly string $url,
+        public readonly string $workspace
+    ) {}
 
     /**
      * Get the notification's delivery channels.
@@ -36,10 +37,10 @@ class SendWorkspaceInvite extends Notification
     {
         return (new MailMessage)
             ->subject(__('auth.send_workspace_invite.subject'))
-            ->markdown('mail.sendworkspaceinvite',[
-                'name'=>$this->name,
-                'url'=>$this->url,
-                'workspace'=>$this->workspace
+            ->markdown('mail.sendworkspaceinvite', [
+                'name' => $this->name,
+                'url' => $this->url,
+                'workspace' => $this->workspace,
             ]);
     }
 

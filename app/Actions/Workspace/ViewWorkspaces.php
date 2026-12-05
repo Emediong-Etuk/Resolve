@@ -2,12 +2,17 @@
 
 namespace App\Actions\Workspace;
 
+use App\Models\User;
 use App\Models\Workspace;
+use Illuminate\Database\Eloquent\Collection;
 
 class ViewWorkspaces
 {
-    public function execute(string $userId)
+    /**
+     * @return Collection<int, Workspace>
+     */
+    public function execute(User $user): Collection
     {
-        return Workspace::query()->where('user_id',$userId)->get();
+        return $user->workspaces()->get();
     }
 }

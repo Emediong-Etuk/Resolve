@@ -24,7 +24,10 @@ return [
     'two_factor_authentication_disabled'=>'Two-factor authentication is disabled',
 
     'workspace_deleted'=>'Workspace has been deleted',
+    'workspace_invite_accepted'=>'Workspace invitation accepted',
+    'workspace_invite_invalid'=>'This workspace invitation is invalid or has expired.',
     'user_not_found'=>'This user has not been found',
+    'unauthorized'=>'Unauthorized access',
 
     'email_verification'=>[
         'subject'=>'Email Verification',

@@ -2,26 +2,33 @@
 
 namespace App\Actions\Workspace;
 
+use App\Enums\RoleType;
+use App\Models\Role;
 use App\Models\User;
 use App\Models\Workspace;
+use Illuminate\Support\Facades\DB;
 
 class CreateWorkspace
 {
-    public function execute(string $name, string $description, array|null $company_data, string $user_id): Workspace
+    public function execute(string $name, string $description, array|string|null $companyData, User $owner): Workspace
     {
-        $data=[
-            "name"=> $name,
-            "description"=> $description,
-            "company_data"=> $company_data,
-            "user_id"=> $user_id,
-        ];
+        return DB::transaction(function () use ($name, $description, $companyData, $owner): Workspace {
+            $workspace = Workspace::create([
+                'name' => $name,
+                'description' => $description,
+                'company_data' => $companyData,
+            ]);
 
-        $workspace=Workspace::create($data);
+            $workspace->users()->attach($owner->id, ['role' => 'owner']);
 
-        User::query()->where('id',$user_id)->update([
-            'workspace_id'=> $workspace->id
-        ]);
+            $ownerRole = Role::query()
+                ->where('type', RoleType::OWNER->value)
+                ->firstOrFail();
 
-        return $workspace;
+            $owner->role_id = $ownerRole->id;
+            $owner->save();
+
+            return $workspace;
+        });
     }
 }

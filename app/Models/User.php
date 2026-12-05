@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -15,7 +16,7 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password','role_id','photo_path','workspace_id','two_factor_secret','two_factor_recovery_codes'])]
+#[Fillable(['name', 'email', 'password','role_id','photo_path','two_factor_secret','two_factor_recovery_codes'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -35,9 +36,9 @@ class User extends Authenticatable
         ];
     }
 
-    public function roles():HasMany
+    public function role(): BelongsTo
     {
-        return $this->hasMany(Role::class);
+        return $this->belongsTo(Role::class);
     }
 
     public function tickets():HasMany
@@ -45,8 +46,10 @@ class User extends Authenticatable
         return $this->hasMany(Ticket::class);
     }
 
-    public function workspace():BelongsTo
+    public function workspaces(): BelongsToMany
     {
-        return $this->belongsTo(Workspace::class);
+        return $this->belongsToMany(Workspace::class)
+            ->withPivot('role')
+            ->withTimestamps();
     }
 }
