@@ -16,7 +16,7 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password','role_id','photo_path','two_factor_secret','two_factor_recovery_codes'])]
+#[Fillable(['name', 'email', 'password','role_id','photo_path','two_factor_secret','two_factor_recovery_codes', 'phone','company_name','company_address','job_title','address','city','country','timezone'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -35,7 +35,6 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
-
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);

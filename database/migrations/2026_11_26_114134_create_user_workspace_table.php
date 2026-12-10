@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\RoleType;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +16,7 @@ return new class extends Migration
         Schema::create('user_workspace', function (Blueprint $table) {
             $table->foreignUuid('user_id')->constrained()->cascadeOnDelete();
             $table->foreignUuid('workspace_id')->constrained()->cascadeOnDelete();
-            $table->string('role')->default('member');
+            $table->string('role')->default(RoleType::CUSTOMER->value);
             $table->timestamps();
             $table->primary(['user_id', 'workspace_id']);
         });

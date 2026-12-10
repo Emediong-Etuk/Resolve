@@ -28,6 +28,8 @@ return [
     'workspace_invite_invalid'=>'This workspace invitation is invalid or has expired.',
     'user_not_found'=>'This user has not been found',
     'unauthorized'=>'Unauthorized access',
+    'invalid_customer'=>'User is not a customer',
+    'customer_not_in_workspace'=>'Customer does not exist in this workspace',
 
     'email_verification'=>[
         'subject'=>'Email Verification',

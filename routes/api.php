@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Customer\CustomerController;
 use App\Http\Controllers\User\Auth\AuthController;
 use App\Http\Controllers\User\Auth\TwoFactorController;
 use App\Http\Controllers\User\Profile\ProfileController;
@@ -37,4 +38,11 @@ Route::controller(WorkspaceController::class)->middleware('auth:sanctum')->prefi
     Route::post('{workspace}/logo/upload','uploadLogo');
     Route::post('{workspace}/invite','inviteTeamMember');
     Route::get('/{workspace}/accept', 'acceptInvite')->name('workspace.invites.accept');
+});
+
+Route::controller(CustomerController::class)->middleware('auth:sanctum')->prefix('/workspace')->group(function (){
+    Route::post('/{workspace}/customer/{user}/add','addCustomer');
+    Route::post('/{workspace}/customer/{user}/update','updateCustomerDetails');
+    Route::get('/{workspace}/customers/view','viewCustomers');
+    Route::delete('/{workspace}/customer/{user}/remove','removeCustomer');
 });

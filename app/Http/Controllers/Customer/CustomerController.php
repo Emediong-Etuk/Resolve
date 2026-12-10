@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Http\Controllers\Customer;
+
+use App\Actions\Customer\AddCustomer;
+use App\Actions\Customer\DeleteCustomer;
+use App\Actions\Customer\UpdateCustomer;
+use App\Actions\Customer\ViewCustomers;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\UpdateCustomerRequest;
+use App\Models\User;
+use App\Models\Workspace;
+use Illuminate\Http\JsonResponse;
+
+class CustomerController extends Controller
+{
+    //
+    public function addCustomer(Workspace $workspace, User $user, AddCustomer $action): JsonResponse
+    {
+        $this->authorize('update',$workspace);
+
+        $customer=$action->execute($user->id, $workspace->id);
+
+        return response()->json([
+            'customer'=>$customer
+        ]);
+    }
+
+    public function updateCustomerDetails(Workspace $workspace, User $user, UpdateCustomer $action, UpdateCustomerRequest $request):JsonResponse
+    {
+        $data=$request->validated();
+
+        $updatedCustomer=$action->execute($user->id,$workspace->id,$data);
+
+        return response()->json([
+            'customer'=>$updatedCustomer
+        ]);
+    }
+
+    public function viewCustomers(Workspace $workspace, ViewCustomers $action):JsonResponse
+    {
+        $this->authorize('view',$workspace);
+
+        $customers=$action->execute();
+
+        return response()->json([
+            'customers'=>$customers
+        ]);
+    }
+
+    public function removeCustomer(Workspace $workspace, User $user, DeleteCustomer $action):JsonResponse
+    {
+        $this->authorize('update',$workspace);
+
+        $action->execute($user->id);
+
+        return response()->json([
+            'message'=>'Customer removed successfully'
+        ]);
+    }
+}
