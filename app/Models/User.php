@@ -16,7 +16,7 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password','role_id','photo_path','two_factor_secret','two_factor_recovery_codes', 'phone','company_name','company_address','job_title','address','city','country','timezone'])]
+#[Fillable(['name', 'email', 'password','role_id','photo_path','two_factor_secret','two_factor_recovery_codes', 'phone','company_name','company_address','job_title','address','city','country','timezone','complaints'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -50,5 +50,10 @@ class User extends Authenticatable
         return $this->belongsToMany(Workspace::class)
             ->withPivot('role')
             ->withTimestamps();
+    }
+
+    public function complaints():HasMany
+    {
+        return $this->hasMany(Complaint::class);
     }
 }

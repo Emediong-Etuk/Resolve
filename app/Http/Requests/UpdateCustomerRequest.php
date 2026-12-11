@@ -30,7 +30,8 @@ class UpdateCustomerRequest extends FormRequest
             'address'=>['nullable','string','max:250'],
             'city'=>['nullable','string','max:250'],
             'country'=>['nullable','string','max:250'],
-            'timezone'=>['nullable','timezone']
+            'timezone'=>['nullable','timezone'],
+            'complaints'=>['nullable','string'],
 
         ];
     }

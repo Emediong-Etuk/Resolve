@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Customer;
 use App\Actions\Customer\AddCustomer;
 use App\Actions\Customer\DeleteCustomer;
 use App\Actions\Customer\UpdateCustomer;
+use App\Actions\Customer\ViewComplaints;
 use App\Actions\Customer\ViewCustomers;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateCustomerRequest;
@@ -30,7 +31,9 @@ class CustomerController extends Controller
     {
         $data=$request->validated();
 
-        $updatedCustomer=$action->execute($user->id,$workspace->id,$data);
+        $complaint=$data['complaint'] ?? '';
+
+        $updatedCustomer=$action->execute($user->id,$workspace->id,$data, $complaint);
 
         return response()->json([
             'customer'=>$updatedCustomer
@@ -56,6 +59,17 @@ class CustomerController extends Controller
 
         return response()->json([
             'message'=>'Customer removed successfully'
+        ]);
+    }
+
+    public function viewCustomerComplaints(User $user, ViewComplaints $action):JsonResponse
+    {
+        $this->authorize('view',$user);
+        
+        $complaints=$action->execute($user->id);
+
+        return response()->json([
+            'complaints'=>$complaints
         ]);
     }
 }
