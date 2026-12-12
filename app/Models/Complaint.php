@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['user_id', 'complaint'])]
+#[Fillable(['user_id', 'complaint','notes'])]
 class Complaint extends Model
 {
     //

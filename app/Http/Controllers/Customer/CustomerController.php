@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Actions\Customer\AddCustomer;
+use App\Actions\Customer\AddNotes;
 use App\Actions\Customer\DeleteCustomer;
 use App\Actions\Customer\UpdateCustomer;
 use App\Actions\Customer\ViewComplaints;
 use App\Actions\Customer\ViewCustomers;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AddNotesRequest;
 use App\Http\Requests\UpdateCustomerRequest;
 use App\Models\User;
 use App\Models\Workspace;
@@ -31,7 +33,7 @@ class CustomerController extends Controller
     {
         $data=$request->validated();
 
-        $complaint=$data['complaint'] ?? '';
+        $complaint=$data['complaints'] ?? '';
 
         $updatedCustomer=$action->execute($user->id,$workspace->id,$data, $complaint);
 
@@ -62,14 +64,26 @@ class CustomerController extends Controller
         ]);
     }
 
-    public function viewCustomerComplaints(User $user, ViewComplaints $action):JsonResponse
+    public function viewCustomerComplaints(Workspace $workspace,User $user, ViewComplaints $action):JsonResponse
     {
-        $this->authorize('view',$user);
+        $this->authorize('view',$workspace);
         
         $complaints=$action->execute($user->id);
 
         return response()->json([
             'complaints'=>$complaints
+        ]);
+    }
+
+    public function addNotesToComplaint(Workspace $workspace, string $complaintId, AddNotesRequest $request, AddNotes $action):JsonResponse
+    {
+        $this->authorize('update',$workspace);
+
+        $complaint=$action->execute($complaintId,$request->notes);
+
+        return response()->json([
+            'message'=>'Notes added successfully',
+            'complaint'=>$complaint
         ]);
     }
 }

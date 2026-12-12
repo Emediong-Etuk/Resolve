@@ -11,17 +11,44 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            //
-            $table->string('phone',11)->nullable();
-            $table->string('company_name')->nullable();
-            $table->string('company_address')->nullable();
-            $table->string('job_title')->nullable();
-            $table->string('address')->nullable();
-            $table->string('city')->nullable();
-            $table->string('country',2)->nullable();
-            $table->string('timezone')->nullable();
-            $table->softDeletes();
+        $existingColumns = Schema::getColumnListing('users');
+
+        Schema::table('users', function (Blueprint $table) use ($existingColumns) {
+            if (! in_array('phone', $existingColumns, true)) {
+                $table->string('phone', 11)->nullable();
+            }
+
+            if (! in_array('company_name', $existingColumns, true)) {
+                $table->string('company_name')->nullable();
+            }
+
+            if (! in_array('company_address', $existingColumns, true)) {
+                $table->string('company_address')->nullable();
+            }
+
+            if (! in_array('job_title', $existingColumns, true)) {
+                $table->string('job_title')->nullable();
+            }
+
+            if (! in_array('address', $existingColumns, true)) {
+                $table->string('address')->nullable();
+            }
+
+            if (! in_array('city', $existingColumns, true)) {
+                $table->string('city')->nullable();
+            }
+
+            if (! in_array('country', $existingColumns, true)) {
+                $table->string('country', 2)->nullable();
+            }
+
+            if (! in_array('timezone', $existingColumns, true)) {
+                $table->string('timezone')->nullable();
+            }
+
+            if (! in_array('deleted_at', $existingColumns, true)) {
+                $table->softDeletes();
+            }
         });
     }
 
