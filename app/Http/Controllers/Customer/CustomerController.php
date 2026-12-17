@@ -5,15 +5,19 @@ namespace App\Http\Controllers\Customer;
 use App\Actions\Customer\AddCustomer;
 use App\Actions\Customer\AddNotes;
 use App\Actions\Customer\DeleteCustomer;
+use App\Actions\Customer\ImportCustomers;
+use App\Actions\Customer\SearchandFilterCustomer;
 use App\Actions\Customer\UpdateCustomer;
 use App\Actions\Customer\ViewComplaints;
 use App\Actions\Customer\ViewCustomers;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AddNotesRequest;
+use App\Http\Requests\CustomerQueryRequest;
 use App\Http\Requests\UpdateCustomerRequest;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class CustomerController extends Controller
 {
@@ -53,6 +57,19 @@ class CustomerController extends Controller
         ]);
     }
 
+    public function importCustomers(Workspace $workspace, Request $request, ImportCustomers $action): JsonResponse
+    {
+        $this->authorize('update', $workspace);
+
+        $validated = $request->validate([
+            'file' => ['required', 'file', 'mimes:csv,txt', 'max:5120'],
+        ]);
+
+        $result = $action->execute($workspace, $validated['file']);
+
+        return response()->json($result);
+    }
+
     public function removeCustomer(Workspace $workspace, User $user, DeleteCustomer $action):JsonResponse
     {
         $this->authorize('update',$workspace);
@@ -84,6 +101,17 @@ class CustomerController extends Controller
         return response()->json([
             'message'=>'Notes added successfully',
             'complaint'=>$complaint
+        ]);
+    }
+
+    public function searchAndFilterCustomers(Workspace $workspace, CustomerQueryRequest $request, SearchandFilterCustomer $action):JsonResponse
+    {
+        $this->authorize('view',$workspace);
+
+        $customers=$action->execute($request->search_term, $request->filter_criteria);
+
+        return response()->json([
+            'customers'=>$customers
         ]);
     }
 }

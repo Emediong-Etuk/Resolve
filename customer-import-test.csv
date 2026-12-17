@@ -1,0 +1,3 @@
+email,name,phone,company_name,company_address,job_title,address,city,country,timezone
+emedionggregory13@gmail.com,Import Test Customer,4165550198,Example Co,123 Test Street,Support Manager,123 Test Street,Toronto,Canada,America/Toronto
+unmatched-customer@example.test,Unmatched Test Customer,4165550123,Sample Co,45 Sample Road,Buyer,45 Sample Road,Ottawa,Canada,America/Toronto
