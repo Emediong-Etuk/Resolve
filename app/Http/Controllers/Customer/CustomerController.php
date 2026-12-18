@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Customer;
 use App\Actions\Customer\AddCustomer;
 use App\Actions\Customer\AddNotes;
 use App\Actions\Customer\DeleteCustomer;
+use App\Actions\Customer\ExportCustomer;
 use App\Actions\Customer\ImportCustomers;
 use App\Actions\Customer\SearchandFilterCustomer;
 use App\Actions\Customer\UpdateCustomer;
@@ -18,6 +19,7 @@ use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CustomerController extends Controller
 {
@@ -68,6 +70,21 @@ class CustomerController extends Controller
         $result = $action->execute($workspace, $validated['file']);
 
         return response()->json($result);
+    }
+
+    public function exportCustomer(Workspace $workspace, User $user, ExportCustomer $action): StreamedResponse
+    {
+        $this->authorize('view', $workspace);
+
+        $csv = $action->execute($workspace, $user);
+
+        return response()->streamDownload(
+            function () use ($csv): void {
+                echo $csv;
+            },
+            'customer.csv',
+            ['Content-Type' => 'text/csv; charset=UTF-8']
+        );
     }
 
     public function removeCustomer(Workspace $workspace, User $user, DeleteCustomer $action):JsonResponse

@@ -45,6 +45,7 @@ Route::controller(CustomerController::class)->middleware('auth:sanctum')->prefix
     Route::post('/{workspace}/customer/{user}/update','updateCustomerDetails');
     Route::get('/{workspace}/customers/view','viewCustomers');
     Route::post('/{workspace}/customers/import','importCustomers');
+    Route::get('/{workspace}/customer/{user}/export','exportCustomer')->scopeBindings();
     Route::delete('/{workspace}/customer/{user}/remove','removeCustomer');
     Route::get('{workspace}/customer/{user}/complaints/view','viewCustomerComplaints');
     Route::post('{workspace}/complaint/{complaint}/notes','addNotesToComplaint');
